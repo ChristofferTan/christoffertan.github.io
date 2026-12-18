@@ -3,19 +3,221 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ivory: #f4f5f2;
+  --ink: #16181d;
+  --cobalt: #2f55f4;
+  --cobalt-dark: #1f3fc7;
+  --garnet: #a3123a;
+  --gold: #c8962b;
+  --paper: #f2ece1;
+  --line: #dcdfe2;
+  --header-h: 56px;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 768px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-h: 68px;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--ivory);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100dvh;
+    font-feature-settings: "ss01" on;
+  }
+  ::selection {
+    background: #f6e2e8;
+    color: #111;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply absolute left-3 top-3 z-[100] -translate-y-24 rounded-md bg-ink px-4 py-3 text-sm text-ivory transition-transform duration-200;
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  .link {
+    @apply text-cobalt-dark underline decoration-cobalt/40 hover:decoration-cobalt;
+  }
+
+  .font-display {
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  .chip {
+    @apply inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border-[1.5px] border-ink/80 bg-white px-3.5 text-left text-[15px] text-ink shadow-[2px_2px_0_rgb(22_24_29/0.9)] transition-[transform,box-shadow,color] duration-150 hover:-translate-x-px hover:-translate-y-px hover:text-cobalt-dark hover:shadow-[3px_3px_0_#2F55F4] active:translate-x-0 active:translate-y-0 active:shadow-[1px_1px_0_rgb(22_24_29/0.9)];
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] px-4 text-[15px] font-medium transition-colors duration-150 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-white hover:bg-cobalt-dark disabled:bg-ink/20 disabled:text-ink/50;
+  }
+  .btn-quiet {
+    @apply btn border-[1.5px] border-ink/80 bg-white text-ink hover:border-cobalt hover:text-cobalt-dark disabled:opacity-50;
+  }
+
+  .kicker {
+    @apply font-mono text-[12px] uppercase tracking-[0.1em] text-ink-muted;
+  }
+
+  /* Ask: graph paper, like an analytics notebook */
+  .graph {
+    background-color: var(--ivory);
+    background-image:
+      linear-gradient(rgb(47 85 244 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(47 85 244 / 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  .prose-answer p + p {
+    @apply mt-3;
+  }
+
+  /* Postage-stamp edge for the portrait: perforations on the edge, solid interior */
+  .stamp {
+    --r: 4px;
+    padding: calc(2.5 * var(--r));
+    background: #fff;
+    -webkit-mask:
+      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+    mask:
+      radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+      linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  }
+  .stamp-shadow {
+    filter: drop-shadow(0 2px 3px rgb(22 24 29 / 0.14));
+  }
+
+  /* Paper grain for Rewind, no images required */
+  .paper {
+    background-color: #f3eee4;
+    background-image: radial-gradient(rgb(120 100 70 / 0.05) 1px, transparent 1px);
+    background-size: 5px 5px;
+  }
+
+  .ruled {
+    background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgb(47 85 244 / 0.12) 27px 28px);
+  }
+
+  .details-row > summary {
+    @apply flex min-h-[44px] items-center justify-between gap-3 py-2 text-[15px] font-medium text-ink;
+  }
+  .details-row[open] > summary .chev {
+    transform: rotate(90deg);
+  }
+  .chev {
+    @apply transition-transform duration-200;
+  }
+
+  /* The route line: drawn on first paint where motion is allowed */
+  .route-draw {
+    stroke-dasharray: var(--len, 400);
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .route-draw {
+      animation: route-draw 900ms cubic-bezier(0.6, 0, 0.2, 1) both;
+    }
+  }
+}
+
+/* A drawing that sketches itself in (HighlightBox): fills appear, then strokes draw on, one by one */
+.sketch-draw path:not([stroke-dasharray]):not([stroke="none"]) {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+}
+.sketch-draw[data-state="armed"] path:not([stroke-dasharray]):not([stroke="none"]) {
+  stroke-dashoffset: 320;
+}
+.sketch-draw[data-state="drawn"] path {
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.6, 0, 0.2, 1), opacity 400ms ease;
+}
+.sketch-draw[data-state="armed"] path[stroke-dasharray] {
+  opacity: 0;
+}
+.sketch-draw[data-state="drawn"] path:nth-child(2) { transition-delay: 0ms; }
+.sketch-draw[data-state="drawn"] path:nth-child(3) { transition-delay: 500ms; }
+.sketch-draw[data-state="drawn"] path:nth-child(4) { transition-delay: 1100ms; }
+.sketch-draw[data-state="drawn"] path:nth-child(5) { transition-delay: 1400ms; }
+.sketch-draw[data-state="drawn"] path:nth-child(6) { transition-delay: 1700ms; }
+
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: var(--len, 400);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 220ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(22 24 29 / 0.4);
+}
+
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
 }
